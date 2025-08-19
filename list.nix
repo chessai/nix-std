@@ -890,4 +890,22 @@ rec {
       nothing = tuple2 xs [];
       just = n: splitAt n xs;
     };
+
+  /* toTuple :: [a] -> tuple
+
+     Convert a list to a tuple. Supports lists of length 0-10.
+     Throws an error for lists longer than 10 elements.
+
+     > list.toTuple [1 2 3]
+     { _0 = 1; _1 = 2; _2 = 3; }
+     > list.toTuple []
+     { }
+  */
+  toTuple = xs: let
+    len = length xs;
+  in
+    if len > 10 then
+      throw "toTuple: list length (${builtins.toString len}) exceeds maximum tuple size (10)"
+    else
+      builtins.listToAttrs (imap (i: x: { name = "_${builtins.toString i}"; value = x; }) xs);
 }

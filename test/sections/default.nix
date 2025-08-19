@@ -12,4 +12,5 @@
   serde = import ./serde.nix;
   set = import ./set.nix;
   string = import ./string.nix;
+  tuple = import ./tuple.nix;
 }

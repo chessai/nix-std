@@ -1,3 +1,7 @@
+with rec {
+  list = import ./list.nix;
+};
+
 {
   tuple0 = { };
   tuple1 = _0: { inherit _0; };
@@ -39,4 +43,42 @@
      Converts a 2-tuple to the argument required by e.g. `builtins.listToAttrs`
   */
   toPair = { _0, _1 }: { name = _0; value = _1; };
+
+  /* toAttrset :: [string] -> tuple -> set
+
+     Converts a tuple to an attribute set using the given keys list.
+     The length of the keys list must match the tuple length.
+
+     > toAttrset ["x" "y"] (tuple2 10 20)
+     { x = 10; y = 20; }
+  */
+  toAttrset =
+    keysList: tuple: let
+      tupleLength = builtins.length (builtins.attrNames tuple);
+      keysLength = builtins.length keysList;
+    in
+      if keysLength != tupleLength then
+        throw "toAttrset: keysList length (${builtins.toString keysLength}) must equal tuple length (${builtins.toString tupleLength})"
+      else let
+        mapToKv = index: key: { name = key; value = tuple."_${builtins.toString index}"; };
+        listOfAttrs = list.imap mapToKv keysList;
+      in
+        builtins.listToAttrs listOfAttrs;
+
+  /* toList :: tuple -> [a]
+
+     Convert a tuple to a list. Supports tuples of size 0-10.
+
+     > tuple.toList (tuple2 1 2)
+     [1 2]
+     > tuple.toList tuple0
+     []
+  */
+  toList = tuple: let
+    tupleLength = builtins.length (builtins.attrNames tuple);
+  in
+    if tupleLength > 10 then
+      throw "toList: tuple size (${builtins.toString tupleLength}) exceeds maximum supported size (10)"
+    else
+      builtins.map (i: tuple."_${builtins.toString i}") (list.range 0 (tupleLength - 1));
 }

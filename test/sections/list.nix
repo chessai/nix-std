@@ -305,4 +305,13 @@ section "std.list" {
 
   break = assertEqual (tuple2 [ 2 4 6 ] [ 9 10 11 12 14 ])
     (list.break num.odd [ 2 4 6 9 10 11 12 14 ]);
+
+  toTuple = string.unlines [
+    (assertEqual tuple.tuple0 (list.toTuple []))
+    (assertEqual (tuple.tuple1 1) (list.toTuple [1]))
+    (assertEqual (tuple.tuple2 1 2) (list.toTuple [1 2]))
+    (assertEqual (tuple.tuple3 "a" "b" "c") (list.toTuple ["a" "b" "c"]))
+    (assertEqual (tuple.tuple5 1 2 3 4 5) (list.toTuple [1 2 3 4 5]))
+    (assertEqual false (builtins.tryEval (list.toTuple [1 2 3 4 5 6 7 8 9 10 11])).success)
+  ];
 }
