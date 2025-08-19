@@ -64,4 +64,21 @@ with rec {
         listOfAttrs = list.imap mapToKv keysList;
       in
         builtins.listToAttrs listOfAttrs;
+
+  /* toList :: tuple -> [a]
+
+     Convert a tuple to a list. Supports tuples of size 0-10.
+
+     > tuple.toList (tuple2 1 2)
+     [1 2]
+     > tuple.toList tuple0
+     []
+  */
+  toList = tuple: let
+    tupleLength = builtins.length (builtins.attrNames tuple);
+  in
+    if tupleLength > 10 then
+      throw "toList: tuple size (${builtins.toString tupleLength}) exceeds maximum supported size (10)"
+    else
+      builtins.map (i: tuple."_${builtins.toString i}") (list.range 0 (tupleLength - 1));
 }
